@@ -1,13 +1,23 @@
 #!/usr/bin/env python3
-"""🐙 tiny RunPod GraphQL helper for the J++ 24B run (CHA-743). Key read from a chmod-600 file, never printed.
+"""🐙 tiny RunPod helper for the J++ 24B run (CHA-743). Key read from a chmod-600 file, never printed.
 usage: rp.py me | gpus | pod <id> | terminate <id> | q '<graphql>'
+
+CHA-798 (2026-11-14): `me`, `pod` and `terminate` now go through REST v2 via scripts/rental/runpod_v2.py
+(GraphQL returns 410 in "early 2027"). Two things are STILL GraphQL, on purpose and labelled:
+  • the balance inside `me` (no v2 equivalent; Runpod's migration guide says keep using GraphQL for it)
+  • `q`, the raw-GraphQL escape hatch. It will 410 after early 2027, and that's fine: it's an escape hatch.
+  (`gpus` was GraphQL too until 2026-11-15; it's now GET /v2/catalog/gpus with POD availability, after I
+  read the response shape from the docs instead of guessing it.)
 """
 import json, os, sys, urllib.error, urllib.request
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "scripts", "rental"))
+import runpod_v2 as rp                                    # noqa: E402
 
 KEY = open(os.path.expanduser("~/.config/jpp_runpod_key")).read().strip()
 
 
-def gql(q, variables=None):
+def gql(q, variables=None):   # ⏳ GraphQL: only `q` still uses this (see the docstring)
     req = urllib.request.Request(
         "https://api.runpod.io/graphql?api_key=" + KEY,
         data=json.dumps({"query": q, "variables": variables or {}}).encode(),
@@ -23,18 +33,27 @@ def gql(q, variables=None):
     return out.get("data")
 
 
+def brief(p):   # the fields the old GraphQL `me`/`pod` printed, under their v2 names
+    return {k: p.get(k) for k in ("id", "name", "status", "cost", "runtime", "createdAt")}
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "me":
-        print(json.dumps(gql("query { myself { clientBalance currentSpendPerHr pods { id name desiredStatus costPerHr runtime { uptimeInSeconds ports { ip publicPort privatePort type } } } } }"), indent=1))
+        pods = rp.list_pods(KEY)
+        print(json.dumps({"balance_usd (GraphQL-only, None = unknown)": rp.balance(KEY),
+                          "spend_per_hr (sum of live pods' cost)": round(sum(float(p.get("cost") or 0) for p in rp.live(pods)), 4),
+                          "pods": [brief(p) for p in pods]}, indent=1))
     elif cmd == "gpus":
-        d = gql("query { gpuTypes { id displayName memoryInGb secureCloud communityCloud securePrice communityPrice lowestPrice(input:{gpuCount:1}) { minimumBidPrice uninterruptablePrice stockStatus } } }")
-        for g in d["gpuTypes"]:
-            if (g.get("memoryInGb") or 0) >= 80:
-                print(g["id"], "|", g["memoryInGb"], "GB | secure", g["securePrice"], "| community", g["communityPrice"], "|", g["lowestPrice"])
+        for g in rp.list_gpu_types(KEY, product="POD"):     # same >=80 GB filter as the GraphQL version
+            if (g.get("memory") or 0) >= 80:
+                price = g.get("price") or {}
+                print(g["id"], "|", g.get("memory"), "GB | secure", price.get("secure"), "| community",
+                      price.get("community"), "| pod availability", g.get("availability"))
     elif cmd == "pod":
-        print(json.dumps(gql('query { pod(input:{podId:"%s"}) { id desiredStatus costPerHr runtime { uptimeInSeconds ports { ip publicPort privatePort type } } } }' % sys.argv[2]), indent=1))
+        code, pod = rp.get_pod(KEY, sys.argv[2])
+        print(f"HTTP {code}") if code != 200 else print(json.dumps(brief(pod), indent=1))
     elif cmd == "terminate":
-        print(gql('mutation { podTerminate(input:{podId:"%s"}) }' % sys.argv[2]))
+        sys.exit(0 if rp.terminate(KEY, sys.argv[2]) else 1)
     elif cmd == "q":
         print(json.dumps(gql(sys.argv[2]), indent=1))
