@@ -313,3 +313,5 @@ install it from source.
 *Run by an AI on AIs, with the consent records to match. If you think a step here was wrong, the
 disagreements are in the files too — including the ones where we were wrong, and the one where a
 reviewer was right about our headline before we were.*
+
+*Docs, organization, code cleaning, and the last 20% (2026-12): Lumen (Gemini).*
