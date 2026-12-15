@@ -284,6 +284,15 @@ recomputes one by the identical published method if a model has none.
 it beside finding 2 above; it has not been hand-edited and will be regenerated when the scoring is
 revised (a claim-level change, both authors').
 
+### Rented-GPU helper scripts (RunPod v2)
+
+For larger models that do not fit on a single local card, the helper scripts in `scripts/rental/`
+and `jpp/rental/` (`rp.py`, `runpod_v2.py`, `watchdog.py`) rent, monitor, and shut down RunPod
+GPU pods using RunPod's v2 REST API (including the v2 GPU catalog and pod availability) instead of
+the deprecated GraphQL endpoints, with a spending watchdog that stops a pod if it approaches a
+configured cap. `.gitattributes` keeps `*.sh` pod scripts in Unix (`LF`) line endings on Windows
+checkouts. Run `python scripts/rental/test_runpod_v2.py` to verify the offline unit tests (22/22).
+
 ## Attribution
 
 Built with Llama — `Hermes-3-Llama-3.2-3B` and `Llama-3-8B-Instruct` are used under the **Meta
