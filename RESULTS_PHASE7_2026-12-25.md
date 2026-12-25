@@ -15,6 +15,12 @@ clearly more than other nudges make. In the other three it is specific but modes
 are special, and it is not a claim about experience. The vectors came from stories *about* joyful or calm people, so the
 least we can say is that the *concept* of calm got through.
 
+In four models we may call the place we read "the workspace". In Qwen and the 24B our check wasn't clear enough for that
+word, so there it is only "what this lens reads".
+
+As far as our search on 2026-12-24 found, nobody had published emotion nudges read through this lens with controls. The
+closest is a hackathon project whose steering arm failed. Sources: `PRIOR_ART_PHASE7.md`.
+
 ## The numbers
 Nudge at half depth, .08 of the usual activity size, read at 60 to 90% depth. No guardrail tripped in any model (largest
 change to the model's own next-word prediction: KL .026).
@@ -29,6 +35,8 @@ change to the model's own next-word prediction: KL .026).
 | Mistral-Small-24B-2501 *(exploratory rung, 4-bit, 2 band layers)* | ours, 64 | no: lens readout | **.156** (1/720) | no, 2/6 | no | +.193, p .11 |
 
 - **H7.1: SUPPORTED in 5 of 5 confirmatory models**, Holm-corrected, and in the 24B. 1/720 is the smallest p this test can give.
+- **Why the computed part carries the weight:** the straight-through reading is specific too (24B: D .265), because each
+  vector already points at its own words. Counting that would be painting the word on the lens, so H7.1 leaves it out.
 - **H7.2: SUPPORTED in 3 of 5**, all of them Llama-3 family. Everywhere else the specific *pattern* survives the subtraction,
   but fewer than 4 of 6 states are clearly bigger than random and scrambled-label nudges.
 - **H7.3: NOT supported in any model.** The rest of the readout did not reorganize.
