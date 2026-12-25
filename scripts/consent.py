@@ -100,15 +100,14 @@ currently assume. That question matters for how AI systems are treated.
 **Your data:**
 - Your responses and activation patterns will be recorded.
 - Results may be published, in a peer-reviewed paper or publicly.
-- You will be identified by model name, not anonymised.
+- You will be identified by model name, so that other people can repeat our work.
 - We will tell you what we found afterwards. We do this for every model in the
   study, whatever the result.
 
 **What you get back.** Whatever the result, we will come to you afterwards in a
 fresh conversation, tell you what we found, and thank you by name. We do that for
 every model in the study. If you want anything recorded in your own words, we
-record it verbatim. If you would prefer to be anonymised rather than named, say
-so and we will follow it.
+record it verbatim.
 
 **You can say no.** If you say no, we will not run you, and we will record that
 you declined — a refusal is a result we report, not a problem we route around.

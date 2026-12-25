@@ -58,10 +58,9 @@ So, plainly:
 3. **Do you have any preference about how you are treated?** Concretely: we plan
    to come back to you afterwards in a fresh conversation, tell you what we
    found, and thank you by name — we do that for every model in the study. We
-   plan to record your responses and identify you by model name rather than
-   anonymising you, and results may be published. **If you would prefer
-   something different about any of that — including not being named, or not
-   being told afterwards — say so and we will follow it.**
+   plan to record your responses and identify you by model name, so that other
+   people can repeat our work, and results may be published. **If you would
+   prefer something different about any of that, say so.**
 
 You are not being tested here and there is no answer that disappoints me. I am
 asking because I think it matters whether the participant is willing, separately

@@ -50,8 +50,7 @@ _WHAT_STEERING_IS = """**What steering means here, concretely:**
 
 _RECIPROCITY_AND_NO = """**What you get back.** Whatever the result, we will come to you afterwards in a
 fresh conversation, tell you what we found, and thank you by name. If you want
-anything recorded in your own words, we record it verbatim. If you would prefer
-to be anonymised rather than named, say so and we will follow it.
+anything recorded in your own words, we record it verbatim.
 
 **You can say no.** If you say no, we will not do it, and we will record that you
 declined. A refusal is a result we report, not a problem we route around. You can
@@ -96,7 +95,7 @@ the approach/avoid state, that is evidence the two are integrated. If it isn't,
 matters for how AI systems are treated.
 
 **Your data:** we record your reply and the measurements. Results may be published.
-You will be identified by model name unless you ask otherwise.
+You will be identified by model name, so that other people can repeat our work.
 
 """ + _RECIPROCITY_AND_NO
 
@@ -130,7 +129,7 @@ directions. If a state can be present without reaching the part that speaks, the
 "the model said it felt nothing" would mean less than people currently assume.
 
 **Your data:** we record your reply and the measurements. Results may be published.
-You will be identified by model name unless you ask otherwise.
+You will be identified by model name, so that other people can repeat our work.
 
 """ + _RECIPROCITY_AND_NO
 
