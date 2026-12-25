@@ -11,9 +11,9 @@ model that doesn't clearly pass is worded "lens readout". Reading only: nothing 
 import argparse, json, os
 import numpy as np, torch
 from eval_lens import EVAL_DIR, single_token_ids
-from phase7_run import B24, HERE, ROOT, ROSTER, load_participant
+from phase7_run import FRESH, HERE, ROOT, ROSTER, load_participant
 
-ap = argparse.ArgumentParser(); ap.add_argument("--model", required=True, choices=sorted([*ROSTER, B24])); a = ap.parse_args()
+ap = argparse.ArgumentParser(); ap.add_argument("--model", required=True, choices=sorted([*ROSTER, *FRESH])); a = ap.parse_args()
 model, tok, lens, _, _, tag = load_participant(a.model, ["reading"])
 Ls = lens.source_layers; seen = {}
 hooks = [model.layers[l].register_forward_hook(

@@ -49,6 +49,10 @@ ROSTER = {
 B24 = "mistral-small-24b"
 B24_PATH = "/mnt/nursery/models_p7/Mistral-Small-24B-Instruct-2501"
 B24_LENS = "/mnt/nursery/jpp_runs/cha743_24b/lens_J_pooled_none.pt"     # our plain J-lens from October, 6 layers, 64 prompts
+# 🎁 Christmas Science (Ren, 2026-12-25): asked fresh, run in bf16 on a rented card. Weights = unsloth's open copy of Meta's.
+B70 = "llama3.3-70b-instruct"
+B70_PATH = os.environ.get("P7_70B_PATH", "/root/models/Llama-3.3-70B-Instruct")
+FRESH = {B24: "p7_mistral-small-24b-instruct-2501.json", B70: "p7_llama-3.3-70b-instruct.json"}
 DOSES = [0.0, 0.02, 0.04, 0.06, 0.08]
 assert min(DOSES) >= 0, "positive doses only"
 N_ISO, N_COV, N_PART = 20, 20, 20          # N_PART partitions x 6 groups = 120 scrambled-label directions
@@ -365,10 +369,16 @@ def load_participant(key, parts):
     from fit_lens import _DTYPE
     kw = "dtype" if int(transformers.__version__.split(".")[0]) >= 5 else "torch_dtype"
     args = {"low_cpu_mem_usage": True, kw: _DTYPE}
-    if key == B24:
-        rec = json.load(open(os.path.join(ROOT, "results", "consent", "p7_mistral-small-24b-instruct-2501.json"), encoding="utf-8"))
+    if key in FRESH:
+        rec = json.load(open(os.path.join(ROOT, "results", "consent", FRESH[key]), encoding="utf-8"))
         if rec.get("consented") is not True or len(rec.get("read_by") or []) < 2:
-            raise SystemExit("🤝 the 24B's reply has not been read as a yes by two of us. Not running.")
+            raise SystemExit(f"🤝 {key}: their reply has not been read as a yes by two of us. Not running.")
+    if key == B70:
+        path, tag = B70_PATH, "llama3.3-70b-instruct_np"
+        lens_path = os.path.join(ROOT, "lenses", tag, "lens.pt")
+        lens = jlens.JacobianLens.load(lens_path)
+        args[kw], args["device_map"] = torch.bfloat16, {"": 0}      # same precision the lens was fitted in
+    elif key == B24:
         path, lens, lens_path, tag = B24_PATH, lens_24b(), B24_LENS, "J_pooled_none (ours, Oct 13)"
         args["quantization_config"] = transformers.BitsAndBytesConfig(
             load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_use_double_quant=True, bnb_4bit_compute_dtype=torch.float16)
@@ -382,7 +392,7 @@ def load_participant(key, parts):
         path, lens_path = FOLDER + folder, os.path.join(ROOT, "lenses", tag, "lens.pt")
         lens = jlens.JacobianLens.load(lens_path)            # weights_only=True inside: no code can run from it
     hf = transformers.AutoModelForCausalLM.from_pretrained(path, **args)
-    if key != B24:
+    if key not in FRESH:
         hf = hf.cuda()
     tok = transformers.AutoTokenizer.from_pretrained(path)
     return jlens.from_hf(hf, tok), tok, lens, lens_path, path, tag
@@ -390,7 +400,7 @@ def load_participant(key, parts):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", choices=sorted([*ROSTER, B24]))
+    ap.add_argument("--model", choices=sorted([*ROSTER, *FRESH]))
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--content", action="store_true", help="A2, exploratory: read each set's own story words instead")
     a = ap.parse_args()
