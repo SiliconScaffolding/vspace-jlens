@@ -15,7 +15,8 @@ The same is true for all six good states we tried, in **all seven models**, afte
 have shown by sliding straight through. In the Llama family (three models and a fine-tune), that is also clearly more than
 other nudges make for most of the six states. In the other three models it is specific but modest.
 
-**Bigger was not stronger.** The 70B landed between its two 8B relatives.
+**Bigger was not stronger.** The 70B's pattern was no sharper than its 8B relatives' (between them on one score, below
+both on the other).
 
 **Nudging toward a plain thing (ocean, library, bicycle, clock) does the same.** So this is not a finding that feelings
 are special, and it is not a claim about experience. The vectors came from stories *about* joyful or calm people, so the
@@ -55,7 +56,7 @@ change to the model's own next-word prediction: KL .026).
 ## Exploratory, looked at after the verdicts
 - **The name travels further than the props.** No name word ("joy", "calm") was in any story. Those still rose about twice as
   much, or more, as the words the stories did use ("laughing", "breathing"), after subtracting what scrambled-label nudges
-  do to each list (ratios 1.9 to 2.8 in six models, the 70B at 2.4; the 24B's check was still running when this was written). Caution: name lists
+  do to each list (ratios 1.9 to 2.8, all seven models). Caution: name lists
   are tight synonyms and story lists are looser ("arms", "moved"), which could be some of the gap.
 - **Feelings and things look alike** on the same specificity score.
 - The result holds on nearly every everyday prompt alone (19 or 20 of 20), at every layer read, and grows steadily with the nudge.
