@@ -31,3 +31,9 @@ already run. Funded by Ren's "Christmas Science" RunPod top-up (balance $39.57 o
     version (3.3 vs 3/3.1), a different lens source and fit size, and bf16.
   - **No** (either one not higher than both) → reported as "no sign of growth with size at this one point."
 - **H7.4** gets one more model, but it is already REFUTED (A2); a hit here is a footnote, not a revival.
+
+## A3.1 correction (2026-12-25 06:57, still before any 70B reading; Lumen's catch)
+The size test above could not be passed: Llama-3-8B's H7.2 count is already 6/6, the ceiling, so "higher than both" was
+impossible. A test that can't say yes carries no information. **Corrected rule:** the 70B is "consistent with growing with
+size" if **D(S_⊥) > .388 (strictly above BOTH Llama 8Bs) AND its H7.2 count is 6/6** (at the ceiling, ≥ both). Anything
+else is "no sign of growth with size at this one point." The caveats above are unchanged.
