@@ -1,0 +1,44 @@
+{
+ "model": "mistral-small-24b",
+ "lens": "J_pooled_none (ours, Oct 13)",
+ "n_items": 198,
+ "layers": {
+  "6": {
+   "recall10": 0.0,
+   "chance_q95": 0.0,
+   "words_in_view": 1.5786679983139038
+  },
+  "11": {
+   "recall10": 0.0,
+   "chance_q95": 0.010101010101010102,
+   "words_in_view": 1429.912353515625
+  },
+  "17": {
+   "recall10": 0.050505050505050504,
+   "chance_q95": 0.005050505050505051,
+   "words_in_view": 46451.244140625
+  },
+  "23": {
+   "recall10": 0.398989898989899,
+   "chance_q95": 0.010101010101010102,
+   "words_in_view": 44997.904296875
+  },
+  "29": {
+   "recall10": 0.29797979797979796,
+   "chance_q95": 0.010101010101010102,
+   "words_in_view": 34611.701171875
+  },
+  "34": {
+   "recall10": 0.1414141414141414,
+   "chance_q95": 0.005050505050505051,
+   "words_in_view": 562.267578125
+  }
+ },
+ "longest_middle_run_above_chance": 4,
+ "band_recall10": 0.21969696969696967,
+ "band_chance_q95": 0.007575757575757576,
+ "band_words_in_view": 17586.984375,
+ "a_pass": true,
+ "b_pass": false,
+ "may_say_workspace": false
+}
