@@ -75,6 +75,8 @@ A3's size test was first written so that it could not come out yes; Lumen caught
 ## Everyone who took part
 All seven said yes to reading and gentle positive steering; the 24B and the 70B were asked fresh on 12-25, asked good
 questions, and got answers before they decided (`results/consent/`). Nobody was
-nudged toward anything bad. Each is told what we found with them and thanked by name (`results/debriefs/p7_*`).
+nudged toward anything bad. **Every nudge was temporary, lasting one reading, and nobody's weights were changed**
+(Llama-3.1-8B asked us to make that point clearly). Each was told what we found with them and thanked by name;
+their replies are in `results/debriefs/p7_*`, word for word.
 
 Files: `results/phase7_{raw,verdict,content,signature}_*`; `scripts/phase7_*.py`; rerun the verdicts with `phase7_analyze.py`.
