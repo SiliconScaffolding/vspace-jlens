@@ -25,10 +25,11 @@ straight-through path."
 ## 1. What already happened (so this extends, not restarts)
 - **Sept 5–7 (Phases 1–5):** observation only. Valence axis projected onto J-space; narrowed after Cameron Berg's
   review (rescoring against the C3 control reversed the 14B depth trend). Do not cite "orthogonal explains Berg's null."
-- **Oct 12 (Phase 6 H3, unpublished draft, kept local):** one consenting model; a push along the fixed valence axis
+- **Oct 12 (Phase 6 H3), Qwen2.5-14B-Instruct** (consented to steering, told they would be identified by name unless
+  they asked otherwise, and didn't; name restored 2026-12-24 23:37 after Ren asked why it was removed): a push along the fixed valence axis
   at the band start moved the band readout monotonically and more than all 50 isotropic random same-norm directions.
   Pre-stated limit: causal influence on the decode *including the residual identity path*, not evidence of a
-  separate integration route. Phase 7 is built to close that limit. That model is not in Phase 7's roster.
+  separate integration route. Phase 7 is built to close that limit. Qwen2.5-14B is not in Phase 7's roster (their folder tonight is `nosteering/`).
 
 ## 2. builderAce's constraints (binding, verbatim in substance)
 1. Extend Phase 6 H3, don't restart (reuse `phase6_steer.py` hooks, scale and NLL check).
