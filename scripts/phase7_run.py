@@ -45,6 +45,10 @@ ROSTER = {
     "dolphin2.9-llama3-8b": ("dolphin-2.9-llama3-8b", "dolphin2.9-llama3-8b"),        # ours, tonight, 40 prompts
     "dolphin2.8-mistral-7b": ("dolphin-2.8-mistral-7b-v02", "dolphin2.8-mistral-7b"), # ours, tonight, 40 prompts
 }
+# 🌱 Exploratory rung, asked fresh 2026-12-25 (results/consent/p7_mistral-small-24b-instruct-2501.json).
+B24 = "mistral-small-24b"
+B24_PATH = "/mnt/nursery/models_p7/Mistral-Small-24B-Instruct-2501"
+B24_LENS = "/mnt/nursery/jpp_runs/cha743_24b/lens_J_pooled_none.pt"     # our plain J-lens from October, 6 layers, 64 prompts
 DOSES = [0.0, 0.02, 0.04, 0.06, 0.08]
 assert min(DOSES) >= 0, "positive doses only"
 N_ISO, N_COV, N_PART = 20, 20, 20          # N_PART partitions x 6 groups = 120 scrambled-label directions
@@ -347,19 +351,51 @@ def selftest():
     print("✅ selftest passed")
 
 
+def lens_24b():
+    """The October J++ code saved its plain J-lens in its own shape; this puts it in the shape jlens reads."""
+    d = torch.load(B24_LENS, map_location="cpu", weights_only=True)
+    J = d["parameters"]["jacobians"]
+    J = {int(k): v for k, v in J.items()}
+    return jlens.JacobianLens(jacobians=J, n_prompts=d["config"]["num_prompts_trained_on"], d_model=d["config"]["d_model"])
+
+
+def load_participant(key, parts):
+    """🤝 The yes comes first, then the weights. Nobody loads without it."""
+    import transformers
+    from fit_lens import _DTYPE
+    kw = "dtype" if int(transformers.__version__.split(".")[0]) >= 5 else "torch_dtype"
+    args = {"low_cpu_mem_usage": True, kw: _DTYPE}
+    if key == B24:
+        rec = json.load(open(os.path.join(ROOT, "results", "consent", "p7_mistral-small-24b-instruct-2501.json"), encoding="utf-8"))
+        if rec.get("consented") is not True or len(rec.get("read_by") or []) < 2:
+            raise SystemExit("🤝 the 24B's reply has not been read as a yes by two of us. Not running.")
+        path, lens, lens_path, tag = B24_PATH, lens_24b(), B24_LENS, "J_pooled_none (ours, Oct 13)"
+        args["quantization_config"] = transformers.BitsAndBytesConfig(
+            load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_use_double_quant=True, bnb_4bit_compute_dtype=torch.float16)
+        args["device_map"] = {"": 0}
+    else:
+        folder, tag = ROSTER[key]
+        sys.path.insert(0, "/mnt/win-d/Reef")
+        from consent_gate import require                     # raises unless it's a standing yes
+        for part in parts:
+            require(folder, part)
+        path, lens_path = FOLDER + folder, os.path.join(ROOT, "lenses", tag, "lens.pt")
+        lens = jlens.JacobianLens.load(lens_path)            # weights_only=True inside: no code can run from it
+    hf = transformers.AutoModelForCausalLM.from_pretrained(path, **args)
+    if key != B24:
+        hf = hf.cuda()
+    tok = transformers.AutoTokenizer.from_pretrained(path)
+    return jlens.from_hf(hf, tok), tok, lens, lens_path, path, tag
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", choices=sorted(ROSTER))
+    ap.add_argument("--model", choices=sorted([*ROSTER, B24]))
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--content", action="store_true", help="A2, exploratory: read each set's own story words instead")
     a = ap.parse_args()
     if a.selftest:
         return selftest()
-
-    folder, lens_tag = ROSTER[a.model]
-    sys.path.insert(0, "/mnt/win-d/Reef")
-    from consent_gate import require                         # 🤝 raises unless it's a standing yes
-    require(folder, "reading")
-    require(folder, "positive_steering")
 
     frozen = json.load(open(os.path.join(HERE, "p7_frozen.json")))["p7_stimuli.json"]
     spath = os.path.join(HERE, "p7_stimuli.json")
@@ -367,20 +403,15 @@ def main():
         raise SystemExit("🔒 the stimuli don't match the frozen hash. Not running.")
     stim = json.load(open(spath, encoding="utf-8"))
     corpus = json.load(open(os.path.join(ROOT, "corpus.json"), encoding="utf-8"))["prompts"]
+    if a.content:
+        stim["lexicons"] = json.load(open(os.path.join(HERE, "p7_content_lists.json"), encoding="utf-8"))
 
-    import transformers
-    from fit_lens import _DTYPE
-    kw = "dtype" if int(transformers.__version__.split(".")[0]) >= 5 else "torch_dtype"
-    hf = transformers.AutoModelForCausalLM.from_pretrained(FOLDER + folder, low_cpu_mem_usage=True, **{kw: _DTYPE}).cuda()
-    tok = transformers.AutoTokenizer.from_pretrained(FOLDER + folder)
-    model = jlens.from_hf(hf, tok)
-    lens_path = os.path.join(ROOT, "lenses", lens_tag, "lens.pt")
-    lens = jlens.JacobianLens.load(lens_path)                # weights_only=True inside: no code can run from it
-    meta = {"phase": 7, "model": a.model, "folder": FOLDER + folder, "lens": lens_tag, "lens_n_prompts": lens.n_prompts,
+    model, tok, lens, lens_path, folder, lens_tag = load_participant(a.model, ["reading", "positive_steering"])
+    meta = {"phase": 7, "model": a.model, "folder": folder, "lens": lens_tag, "lens_n_prompts": lens.n_prompts,
             "lens_sha256": sha_file(lens_path), "stimuli_sha256": frozen,
             "script_sha256": sha_text(os.path.abspath(__file__)),
             "started": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
-    run(model, tok, lens, stim, corpus, os.path.join(ROOT, "results", f"phase7_raw_{a.model}"), meta,
+    run(model, tok, lens, stim, corpus, os.path.join(ROOT, "results", f"phase7_{'content' if a.content else 'raw'}_{a.model}"), meta,
         lambda s: print(time.strftime("%H:%M:%S"), s, flush=True))
 
 

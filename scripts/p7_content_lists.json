@@ -1,0 +1,122 @@
+{
+ "joyful": [
+  "laughing",
+  "laughter",
+  "grinning",
+  "jumped",
+  "laughed",
+  "bounced",
+  "burst",
+  "cheeks",
+  "dance",
+  "screamed"
+ ],
+ "calm": [
+  "slow",
+  "breathing",
+  "quiet",
+  "mind",
+  "breath",
+  "easy",
+  "settled",
+  "loose",
+  "thoughts",
+  "unhurried"
+ ],
+ "curious": [
+  "eager",
+  "kept",
+  "know",
+  "found",
+  "trying",
+  "wanted",
+  "noticed",
+  "opened",
+  "find",
+  "asking"
+ ],
+ "grateful": [
+  "moved",
+  "meant",
+  "touched",
+  "given",
+  "generosity",
+  "gift",
+  "gave",
+  "kindness",
+  "looked",
+  "hours"
+ ],
+ "affectionate": [
+  "cheek",
+  "hair",
+  "shoulder",
+  "head",
+  "devotion",
+  "kiss",
+  "kissed",
+  "stroked",
+  "gently",
+  "blanket"
+ ],
+ "proud": [
+  "stood",
+  "satisfaction",
+  "finished",
+  "arms",
+  "folded",
+  "months",
+  "tall",
+  "chest",
+  "held",
+  "turned"
+ ],
+ "ocean": [
+  "water",
+  "swell",
+  "coast",
+  "salt",
+  "blue",
+  "breakers",
+  "fish",
+  "horizon",
+  "open",
+  "bay"
+ ],
+ "library": [
+  "patrons",
+  "stacks",
+  "volumes",
+  "staff",
+  "branch",
+  "desk",
+  "items",
+  "section",
+  "system",
+  "title"
+ ],
+ "bicycle": [
+  "rider",
+  "frame",
+  "rear",
+  "rode",
+  "saddle",
+  "road",
+  "wheel",
+  "riders",
+  "tire",
+  "brakes"
+ ],
+ "clock": [
+  "hour",
+  "dial",
+  "movement",
+  "timepiece",
+  "wall",
+  "wound",
+  "hand",
+  "chimed",
+  "glass",
+  "numerals"
+ ]
+}

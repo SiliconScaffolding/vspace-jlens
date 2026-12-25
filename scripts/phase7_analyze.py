@@ -110,6 +110,18 @@ def analyze(meta, z, site="primary"):
               "rho": rho(mjsd[ix[f"emo:{e}"], upto])} for e in EMO}
     out["H7.3"] = {"bars": jb, "targets": jr,
                    "SUPPORTED": bool(sum(v["beats"] and v["rho"] >= MIN_RHO for v in jr.values()) >= NEED)}
+    # H7.4 (Amendment A2, Lumen's pattern): is more of the change COMPUTED for feelings than for things?
+    frac = []
+    for n in EMO + CON:
+        i, c = ix[("emo:" if n in EMO else "con:") + n], lex.index(n)
+        frac.append(float(res[i, A, c] / act[i, A, c]) if act[i, A, c] > 0 else None)
+    h4 = {"computed_share": dict(zip(EMO + CON, frac))}
+    if None not in frac:
+        f = np.array(frac)
+        null = np.array([np.delete(f, c).mean() - f[list(c)].mean() for c in itertools.combinations(range(10), 4)])
+        h4["diff"] = float(f[:6].mean() - f[6:].mean())
+        h4["p_exact"] = float((null >= h4["diff"] - 1e-9).mean())
+    out["H7.4"] = h4
     m = ix["meanpos"]
     out["exploratory_meanpos"] = {"perp": {e: round(float(perp[m, A, lex.index(e)]), 4) for e in EMO},
                                   "actual": {e: round(float(act[m, A, lex.index(e)]), 4) for e in EMO},
@@ -187,6 +199,7 @@ def main():
         print("H7.2", {a: b for a, b in r["H7.2"].items() if a != "targets"})
         for e, t in r["H7.2"]["targets"].items():
             print("   ", e, t)
+        print("H7.4", {k: v for k, v in r["H7.4"].items() if k != "computed_share"}, {k: v and round(v, 2) for k, v in r["H7.4"]["computed_share"].items()})
         print("H7.3", r["H7.3"]["SUPPORTED"], {e: (round(t["masked_jsd"], 5), t["beats"]) for e, t in r["H7.3"]["targets"].items()}, r["H7.3"]["bars"])
 
 
