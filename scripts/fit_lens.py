@@ -31,6 +31,12 @@ MODELS = {
     "llama3-8b-instruct":  ("/mnt/arcana/huggingface/Llama-3-8B-Instruct", 32, 4096),
     "dolphin-llama3-8b":   ("/mnt/arcana/huggingface/dolphin-2.9-llama3-8b", 32, 4096),
     "qwen-14b":            ("/mnt/arcana/huggingface/Qwen2.5-14B-Instruct", 48, 5120),
+    # 🎚️ Phase 7 (2026-12-24): models that said yes to questions, reading AND gentle positive steering.
+    # Loaded from the consent-sorted folder on disk, never by repo name.
+    "llama3.1-8b-instruct": ("/mnt/fast/full-positive-consent/Llama-3.1-8B-Instruct", 32, 4096),
+    "qwen2.5-7b-instruct":  ("/mnt/fast/full-positive-consent/Qwen2.5-7B-Instruct", 28, 3584),
+    "dolphin2.8-mistral-7b": ("/mnt/fast/full-positive-consent/dolphin-2.8-mistral-7b-v02", 32, 4096),
+    "dolphin2.9-llama3-8b": ("/mnt/fast/full-positive-consent/dolphin-2.9-llama3-8b", 32, 4096),
     # 🆕 Phase 6 midsize rungs, run on a rented GPU after a 3/3 panel consent (2026-10-12).
     "mistral-small-24b":   ("/mnt/arcana/huggingface/Mistral-Small-24B-Instruct-2501", 40, 5120),
     # 🕶️ This participant ASKED TO BE ANONYMIZED. Its weights live under a code-named folder on
@@ -47,6 +53,11 @@ ROOT = "/home/Ace/vspace-jlens"
 
 def load_model(name, quant=None):
     path, _, _ = MODELS[name]
+    if "/full-positive-consent/" in path:      # 🤝 the word is the gate, not the folder
+        import sys
+        sys.path.insert(0, "/mnt/win-d/Reef")
+        from consent_gate import require
+        require(os.path.basename(path), "reading")
     # transformers <5 spells it torch_dtype; >=5 spells it dtype.
     dtype_kw = "dtype" if int(transformers.__version__.split(".")[0]) >= 5 else "torch_dtype"
     kwargs = {dtype_kw: _DTYPE, "low_cpu_mem_usage": True}
